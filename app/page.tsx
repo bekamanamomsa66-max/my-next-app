@@ -13,6 +13,7 @@ import {
   Snackbar,
   Alert,
 } from "@mui/material";
+
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import CelebrationIcon from "@mui/icons-material/Celebration";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
@@ -60,6 +61,7 @@ ${yourName} ❤️
 
     setMessage(birthdayMessage);
     setShowBirthday(true);
+    setCopied(false);
   };
 
   const copyWish = async () => {
@@ -67,7 +69,7 @@ ${yourName} ❤️
       await navigator.clipboard.writeText(message);
       setCopied(true);
     } catch {
-      setMessage((previous) => previous);
+      setCopied(false);
     }
   };
 
@@ -78,6 +80,7 @@ ${yourName} ❤️
     setMemory("");
     setMessage("");
     setShowBirthday(false);
+    setCopied(false);
   };
 
   return (
@@ -101,6 +104,7 @@ ${yourName} ❤️
             background: "rgba(255,255,255,0.97)",
           }}
         >
+          {/* HEADER */}
           <Box
             sx={{
               textAlign: "center",
@@ -114,25 +118,30 @@ ${yourName} ❤️
 
             <Typography
               variant="h4"
-              fontWeight="bold"
-              sx={{ mt: 1 }}
+              sx={{ mt: 1, fontWeight: "bold" }}
             >
               Birthday Surprise
             </Typography>
 
-            <Typography variant="body1" sx={{ mt: 1, opacity: 0.9 }}>
+            <Typography
+              variant="body1"
+              sx={{ mt: 1, opacity: 0.9 }}
+            >
               Create a beautiful birthday surprise for someone special.
             </Typography>
           </Box>
 
+          {/* MAIN CONTENT */}
           <Box sx={{ p: { xs: 3, sm: 4 } }}>
             {!showBirthday ? (
               <Stack spacing={3}>
                 <Typography
                   variant="h5"
-                  fontWeight="bold"
-                  textAlign="center"
-                  color="#ad1457"
+                  sx={{
+                    fontWeight: "bold",
+                    textAlign: "center",
+                    color: "#ad1457",
+                  }}
                 >
                   Create Her Special Wish ❤️
                 </Typography>
@@ -164,7 +173,7 @@ ${yourName} ❤️
 
                 <TextField
                   label="Your Special Memory (Optional)"
-                  placeholder="Write something special about her..."
+                  placeholder="Write something special..."
                   multiline
                   rows={3}
                   fullWidth
@@ -198,30 +207,36 @@ ${yourName} ❤️
                 )}
               </Stack>
             ) : (
-              <Stack spacing={3} alignItems="center">
+              <Stack spacing={3} sx={{ alignItems: "center" }}>
                 <CelebrationIcon
                   sx={{ fontSize: 65, color: "#e91e63" }}
                 />
 
                 <Typography
                   variant="h4"
-                  fontWeight="bold"
-                  textAlign="center"
-                  color="#ad1457"
+                  sx={{
+                    fontWeight: "bold",
+                    textAlign: "center",
+                    color: "#ad1457",
+                  }}
                 >
                   Happy Birthday!
                 </Typography>
 
                 <Typography
                   variant="h5"
-                  fontWeight="bold"
-                  textAlign="center"
-                  color="#8e24aa"
+                  sx={{
+                    fontWeight: "bold",
+                    textAlign: "center",
+                    color: "#8e24aa",
+                  }}
                 >
                   {girlName} ❤️
                 </Typography>
 
-                <Typography textAlign="center" color="text.secondary">
+                <Typography
+                  sx={{ textAlign: "center", color: "text.secondary" }}
+                >
                   A special message made just for you.
                 </Typography>
 
@@ -274,6 +289,7 @@ ${yourName} ❤️
             )}
           </Box>
 
+          {/* FOOTER */}
           <Box
             sx={{
               textAlign: "center",
@@ -288,12 +304,16 @@ ${yourName} ❤️
         </Paper>
       </Container>
 
+      {/* COPY SUCCESS MESSAGE */}
       <Snackbar
         open={copied}
         autoHideDuration={3000}
         onClose={() => setCopied(false)}
       >
-        <Alert severity="success" onClose={() => setCopied(false)}>
+        <Alert
+          severity="success"
+          onClose={() => setCopied(false)}
+        >
           Birthday wish copied successfully! ❤️
         </Alert>
       </Snackbar>
