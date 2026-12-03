@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useState } from "react";
+
 import {
   Box,
   Container,
@@ -10,311 +11,428 @@ import {
   Button,
   Paper,
   Stack,
+  Grid,
+  MenuItem,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
   Snackbar,
   Alert,
+  IconButton,
+  Chip,
 } from "@mui/material";
 
-import FavoriteIcon from "@mui/icons-material/Favorite";
-import CelebrationIcon from "@mui/icons-material/Celebration";
-import ContentCopyIcon from "@mui/icons-material/ContentCopy";
-import RestartAltIcon from "@mui/icons-material/RestartAlt";
+import PersonAddIcon from "@mui/icons-material/PersonAdd";
+import SchoolIcon from "@mui/icons-material/School";
+import DeleteIcon from "@mui/icons-material/Delete";
+import GroupsIcon from "@mui/icons-material/Groups";
 
-export default function BirthdayPage() {
-  const [girlName, setGirlName] = useState("");
-  const [yourName, setYourName] = useState("");
-  const [age, setAge] = useState("");
-  const [memory, setMemory] = useState("");
-  const [message, setMessage] = useState("");
-  const [showBirthday, setShowBirthday] = useState(false);
-  const [copied, setCopied] = useState(false);
+interface Student {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  gender: string;
+  department: string;
+  year: string;
+  course: string;
+  date: string;
+}
 
-  const generateWish = () => {
-    if (!girlName.trim() || !yourName.trim()) {
-      setMessage("Please enter both names first ❤️");
-      return;
-    }
+export default function StudentRegistrationPage() {
+  const [students, setStudents] = useState<Student[]>([]);
 
-    const birthdayMessage = `
-Happy Birthday, My Beautiful ${girlName}! ❤️🎂
+  const [form, setForm] = useState({
+    fullName: "",
+    email: "",
+    phone: "",
+    gender: "",
+    department: "Software Engineering",
+    year: "",
+    course: "",
+  });
 
-Today is a very special day because the world was blessed with someone as wonderful as you.
+  const [notification, setNotification] = useState("");
 
-My dear ${girlName}, I want you to know how special you are to me. You bring happiness, peace, and beautiful moments into my life. Every moment with you is a precious memory that I will always treasure.
-
-${memory.trim() ? `One of my favorite things to remember is: ${memory.trim()}\n\n` : ""}
-
-On your special day, I wish you endless happiness, good health, success, peace, and everything your heart dreams of.
-
-May your smile never fade, may your dreams come true, and may every new chapter of your life bring you beautiful opportunities.
-
-${age ? `Happy ${age}th Birthday! 🎉\n\n` : ""}
-
-You deserve all the beautiful things this world has to offer.
-
-Thank you for being YOU.
-
-Happy Birthday once again, my special girl! ❤️
-
-With love,
-${yourName} ❤️
-    `.trim();
-
-    setMessage(birthdayMessage);
-    setShowBirthday(true);
-    setCopied(false);
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setForm({
+      ...form,
+      [e.target.name]: e.target.value,
+    });
   };
 
-  const copyWish = async () => {
-    try {
-      await navigator.clipboard.writeText(message);
-      setCopied(true);
-    } catch {
-      setCopied(false);
-    }
+  const registerStudent = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const newStudent: Student = {
+      id: "STU-" + Date.now().toString().slice(-6),
+      ...form,
+      date: new Date().toLocaleDateString(),
+    };
+
+    setStudents((previous) => [...previous, newStudent]);
+
+    setForm({
+      fullName: "",
+      email: "",
+      phone: "",
+      gender: "",
+      department: "Software Engineering",
+      year: "",
+      course: "",
+    });
+
+    setNotification("Student registered successfully!");
   };
 
-  const resetPage = () => {
-    setGirlName("");
-    setYourName("");
-    setAge("");
-    setMemory("");
-    setMessage("");
-    setShowBirthday(false);
-    setCopied(false);
+  const deleteStudent = (id: string) => {
+    setStudents((previous) =>
+      previous.filter((student) => student.id !== id)
+    );
+
+    setNotification("Student deleted successfully!");
   };
 
   return (
     <Box
       sx={{
         minHeight: "100vh",
-        background:
-          "linear-gradient(135deg, #1a102c 0%, #471b48 50%, #8e315c 100%)",
+        background: "#f1f5f9",
         py: 5,
         px: 2,
-        display: "flex",
-        alignItems: "center",
       }}
     >
-      <Container maxWidth="sm">
+      <Container maxWidth="lg">
+
+        {/* HEADER */}
+
         <Paper
-          elevation={20}
+          elevation={4}
           sx={{
-            borderRadius: 5,
-            overflow: "hidden",
-            background: "rgba(255,255,255,0.97)",
+            p: 4,
+            mb: 4,
+            borderRadius: 4,
+            color: "white",
+            background:
+              "linear-gradient(135deg, #0f172a, #1d4ed8)",
           }}
         >
-          {/* HEADER */}
-          <Box
-            sx={{
-              textAlign: "center",
-              p: 4,
-              color: "white",
-              background:
-                "linear-gradient(135deg, #c2185b, #8e24aa)",
-            }}
-          >
-            <FavoriteIcon sx={{ fontSize: 55 }} />
+         <Stack
+  direction="row"
+  spacing={2}
+  sx={{ alignItems: "center" }}
+>
+            <SchoolIcon sx={{ fontSize: 55 }} />
 
-            <Typography
-              variant="h4"
-              sx={{ mt: 1, fontWeight: "bold" }}
-            >
-              Birthday Surprise
-            </Typography>
+            <Box>
+             <Typography
+  variant="h4"
+  sx={{ fontWeight: "bold" }}
+>
+                Student Registration System
+              </Typography>
 
-            <Typography
-              variant="body1"
-              sx={{ mt: 1, opacity: 0.9 }}
-            >
-              Create a beautiful birthday surprise for someone special.
-            </Typography>
-          </Box>
+              <Typography sx={{ mt: 1 }}>
+                Software Engineering Department
+              </Typography>
+            </Box>
+          </Stack>
+        </Paper>
 
-          {/* MAIN CONTENT */}
-          <Box sx={{ p: { xs: 3, sm: 4 } }}>
-            {!showBirthday ? (
-              <Stack spacing={3}>
-                <Typography
-                  variant="h5"
-                  sx={{
-                    fontWeight: "bold",
-                    textAlign: "center",
-                    color: "#ad1457",
-                  }}
+        {/* STATISTICS */}
+
+        <Grid container spacing={3} sx={{ mb: 4 }}>
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <Paper sx={{ p: 3, borderRadius: 3 }}>
+             <Stack
+             direction="row"
+                spacing={2}
+                  sx={{ alignItems: "center" }}
+>
+                <GroupsIcon color="primary" sx={{ fontSize: 40 }} />
+
+                <Box>
+                  <Typography color="text.secondary">
+                    Total Registered Students
+                  </Typography>
+
+                  <Typography
+  variant="h4"
+  sx={{ fontWeight: "bold" }}
+>
+  {students.length}
+</Typography>
+                </Box>
+              </Stack>
+            </Paper>
+          </Grid>
+
+          <Grid size={{ xs: 12, sm: 6 }}>
+            <Paper sx={{ p: 3, borderRadius: 3 }}>
+              <Stack
+  direction="row"
+  spacing={2}
+  sx={{ alignItems: "center" }}
+>
+                <PersonAddIcon color="success" sx={{ fontSize: 40 }} />
+
+                <Box>
+                  <Typography color="text.secondary">
+                    Department
+                  </Typography>
+
+                  <Typography
+  variant="h6"
+  sx={{ fontWeight: "bold" }}
+>
+                    Software Engineering
+                  </Typography>
+                </Box>
+              </Stack>
+            </Paper>
+          </Grid>
+        </Grid>
+
+        {/* REGISTRATION FORM */}
+
+        <Paper
+          elevation={3}
+          sx={{ p: 4, borderRadius: 4, mb: 4 }}
+        >
+         <Typography
+  variant="h5"
+  sx={{ fontWeight: "bold", mb: 2 }}
+>
+            Register New Student
+          </Typography>
+
+          <Typography color="text.secondary" sx={{ mb: 2 }}>
+            Enter the students information below.
+          </Typography>
+
+          <Box component="form" onSubmit={registerStudent}>
+            <Grid container spacing={3}>
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  label="Full Name"
+                  name="fullName"
+                  value={form.fullName}
+                  onChange={handleChange}
+                  fullWidth
+                  required
+                />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  label="Email Address"
+                  name="email"
+                  type="email"
+                  value={form.email}
+                  onChange={handleChange}
+                  fullWidth
+                  required
+                />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  label="Phone Number"
+                  name="phone"
+                  value={form.phone}
+                  onChange={handleChange}
+                  fullWidth
+                  required
+                />
+              </Grid>
+
+              <Grid size={{ xs: 12, sm: 6 }}>
+                <TextField
+                  select
+                  label="Gender"
+                  name="gender"
+                  value={form.gender}
+                  onChange={handleChange}
+                  fullWidth
+                  required
                 >
-                  Create Her Special Wish ❤️
-                </Typography>
+                  <MenuItem value="Male">Male</MenuItem>
+                  <MenuItem value="Female">Female</MenuItem>
+                  <MenuItem value="Other">Other</MenuItem>
+                </TextField>
+              </Grid>
 
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
-                  label="Her Beautiful Name"
-                  placeholder="Enter her name"
+                  label="Department"
+                  name="department"
+                  value={form.department}
+                  onChange={handleChange}
                   fullWidth
-                  value={girlName}
-                  onChange={(e) => setGirlName(e.target.value)}
+                  required
                 />
+              </Grid>
 
+              <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
-                  label="Your Name"
-                  placeholder="Enter your name"
+                  select
+                  label="Year of Study"
+                  name="year"
+                  value={form.year}
+                  onChange={handleChange}
                   fullWidth
-                  value={yourName}
-                  onChange={(e) => setYourName(e.target.value)}
-                />
+                  required
+                >
+                  <MenuItem value="Year 1">Year 1</MenuItem>
+                  <MenuItem value="Year 2">Year 2</MenuItem>
+                  <MenuItem value="Year 3">Year 3</MenuItem>
+                  <MenuItem value="Year 4">Year 4</MenuItem>
+                  <MenuItem value="Year 5">Year 5</MenuItem>
+                </TextField>
+              </Grid>
 
+              <Grid size={{ xs: 12 }}>
                 <TextField
-                  label="Her Age (Optional)"
-                  placeholder="Enter her age"
-                  type="number"
+                  select
+                  label="Select Course"
+                  name="course"
+                  value={form.course}
+                  onChange={handleChange}
                   fullWidth
-                  value={age}
-                  onChange={(e) => setAge(e.target.value)}
-                />
+                  required
+                >
+                  <MenuItem value="Software Engineering">
+                    Software Engineering
+                  </MenuItem>
 
-                <TextField
-                  label="Your Special Memory (Optional)"
-                  placeholder="Write something special..."
-                  multiline
-                  rows={3}
-                  fullWidth
-                  value={memory}
-                  onChange={(e) => setMemory(e.target.value)}
-                />
+                  <MenuItem value="Web Development">
+                    Web Development
+                  </MenuItem>
 
+                  <MenuItem value="Database Systems">
+                    Database Systems
+                  </MenuItem>
+
+                  <MenuItem value="Computer Networks">
+                    Computer Networks
+                  </MenuItem>
+
+                  <MenuItem value="Software Security">
+                    Software Security
+                  </MenuItem>
+
+                  <MenuItem value="Mobile Application Development">
+                    Mobile Application Development
+                  </MenuItem>
+                </TextField>
+              </Grid>
+
+              <Grid size={{ xs: 12 }}>
                 <Button
+                  type="submit"
                   variant="contained"
                   size="large"
-                  startIcon={<FavoriteIcon />}
-                  onClick={generateWish}
+                  fullWidth
+                  startIcon={<PersonAddIcon />}
                   sx={{
                     py: 1.7,
-                    borderRadius: 3,
-                    fontSize: 16,
+                    borderRadius: 2,
                     fontWeight: "bold",
-                    background:
-                      "linear-gradient(90deg, #c2185b, #8e24aa)",
-                    "&:hover": {
-                      background:
-                        "linear-gradient(90deg, #ad1457, #6a1b9a)",
-                    },
+                    background: "#1d4ed8",
                   }}
                 >
-                  Generate Birthday Surprise
+                  Register Student
                 </Button>
+              </Grid>
 
-                {message && (
-                  <Alert severity="warning">{message}</Alert>
-                )}
-              </Stack>
-            ) : (
-              <Stack spacing={3} sx={{ alignItems: "center" }}>
-                <CelebrationIcon
-                  sx={{ fontSize: 65, color: "#e91e63" }}
-                />
-
-                <Typography
-                  variant="h4"
-                  sx={{
-                    fontWeight: "bold",
-                    textAlign: "center",
-                    color: "#ad1457",
-                  }}
-                >
-                  Happy Birthday!
-                </Typography>
-
-                <Typography
-                  variant="h5"
-                  sx={{
-                    fontWeight: "bold",
-                    textAlign: "center",
-                    color: "#8e24aa",
-                  }}
-                >
-                  {girlName} ❤️
-                </Typography>
-
-                <Typography
-                  sx={{ textAlign: "center", color: "text.secondary" }}
-                >
-                  A special message made just for you.
-                </Typography>
-
-                <Paper
-                  elevation={0}
-                  sx={{
-                    width: "100%",
-                    p: 3,
-                    borderRadius: 4,
-                    background: "#fff0f5",
-                    border: "1px solid #f8bbd0",
-                  }}
-                >
-                  <Typography
-                    sx={{
-                      whiteSpace: "pre-line",
-                      lineHeight: 1.9,
-                      color: "#4a174c",
-                      fontSize: 15,
-                    }}
-                  >
-                    {message}
-                  </Typography>
-                </Paper>
-
-                <Button
-                  fullWidth
-                  variant="contained"
-                  startIcon={<ContentCopyIcon />}
-                  onClick={copyWish}
-                  sx={{
-                    py: 1.5,
-                    borderRadius: 3,
-                    background: "#c2185b",
-                  }}
-                >
-                  Copy Birthday Wish
-                </Button>
-
-                <Button
-                  fullWidth
-                  variant="outlined"
-                  startIcon={<RestartAltIcon />}
-                  onClick={resetPage}
-                  sx={{ py: 1.3, borderRadius: 3 }}
-                >
-                  Create Another Wish
-                </Button>
-              </Stack>
-            )}
-          </Box>
-
-          {/* FOOTER */}
-          <Box
-            sx={{
-              textAlign: "center",
-              py: 2,
-              background: "#fce4ec",
-            }}
-          >
-            <Typography variant="body2" color="#ad1457">
-              Made with ❤️ by {yourName || "Love"}
-            </Typography>
+            </Grid>
           </Box>
         </Paper>
+
+        {/* REGISTERED STUDENTS */}
+
+        <Paper sx={{ p: 3, borderRadius: 4 }} elevation={3}>
+          <Typography
+  variant="h5"
+  sx={{ fontWeight: "bold", mb: 2 }}
+>
+            Registered Students
+          </Typography>
+
+          {students.length === 0 ?
+           (
+            <Typography
+  color="text.secondary"
+  sx={{ textAlign: "center", py: 4 }}
+>
+              No students registered yet.
+            </Typography>
+          ) : (
+            <TableContainer>
+              <Table>
+                <TableHead>
+                  <TableRow>
+                    <TableCell><b>Student ID</b></TableCell>
+                    <TableCell><b>Full Name</b></TableCell>
+                    <TableCell><b>Email</b></TableCell>
+                    <TableCell><b>Year</b></TableCell>
+                    <TableCell><b>Course</b></TableCell>
+                    <TableCell><b>Action</b></TableCell>
+                  </TableRow>
+                </TableHead>
+
+                <TableBody>
+                  {students.map((student) => (
+                    <TableRow key={student.id}>
+                      <TableCell>{student.id}</TableCell>
+                      <TableCell>{student.fullName}</TableCell>
+                      <TableCell>{student.email}</TableCell>
+                      <TableCell>
+                        <Chip label={student.year} color="primary" />
+                      </TableCell>
+                      <TableCell>{student.course}</TableCell>
+                      <TableCell>
+                        <IconButton
+                          color="error"
+                          onClick={() => deleteStudent(student.id)}
+                          aria-label="Delete student"
+                        >
+                          <DeleteIcon />
+                        </IconButton>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          )}
+        </Paper>
+
+        {/* FOOTER */}
+
+        <Typography
+          color="text.secondary"
+          sx={{ mt: 4 }}
+        >
+          Student Registration System | Software Engineering Project
+        </Typography>
+
       </Container>
 
-      {/* COPY SUCCESS MESSAGE */}
       <Snackbar
-        open={copied}
+        open={Boolean(notification)}
         autoHideDuration={3000}
-        onClose={() => setCopied(false)}
+        onClose={() => setNotification("")}
       >
         <Alert
           severity="success"
-          onClose={() => setCopied(false)}
+          onClose={() => setNotification("")}
         >
-          Birthday wish copied successfully! ❤️
+          {notification}
         </Alert>
       </Snackbar>
     </Box>
